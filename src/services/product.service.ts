@@ -41,11 +41,11 @@ export const creatingProduct = async (
   }
 };
 
-export const gettingAllProducts = async (): Promise<Product[]> | never => {
+export const gettingAllProducts = async (
+  query: string
+): Promise<Product[]> | never => {
   try {
-    const products = await pool.query(
-      `SELECT p."id", p."name", p."price", p."stock", c."name" as "category", p."created_at", p."updated_at" FROM "Products" p INNER JOIN "Categories" c ON p."category_id" = c."id"`
-    );
+    const products = await pool.query(query);
     return products.rows;
   } catch (error) {
     throw error;
@@ -105,10 +105,25 @@ export const updatingProduct = async (
   }
 };
 
-export const deletingProduct = async (id: number) => {
+export const deletingProduct = async (id: number): Promise<void> | never => {
   try {
     await pool.query(`DELETE FROM "Products" WHERE "id" = $1`, [id]);
   } catch (error) {
+    throw error;
+  }
+};
+
+export const getCategoryId = async (
+  category: string
+): Promise<number | null> | never => {
+  try {
+    const getCategory = await pool.query(
+      `SELECT * FROM "Categories" WHERE "name" = $1`,
+      [category]
+    );
+    return getCategory.rows[0] ? getCategory.rows[0].id : null;
+  } catch (error) {
+    console.log(error);
     throw error;
   }
 };

@@ -13,4 +13,6 @@ productRouter.get("/", products_controller_1.getAllProducts);
 productRouter.get("/:id", products_controller_1.getProductById);
 productRouter.put("/:id", (0, zod_validate_1.default)(product_validation_1.productSchema), products_controller_1.updateProduct);
 productRouter.delete("/:id", products_controller_1.deleteProduct);
+productRouter.get("/buy/:id", products_controller_1.buyProduct);
+productRouter.post("/webhooks/low-stock", products_controller_1.lowStock);
 exports.default = productRouter;

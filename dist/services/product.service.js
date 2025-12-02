@@ -3,7 +3,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.deletingProduct = exports.updatingProduct = exports.gettingProductById = exports.gettingAllProducts = exports.creatingProduct = void 0;
+exports.getCategoryId = exports.deletingProduct = exports.updatingProduct = exports.gettingProductById = exports.gettingAllProducts = exports.creatingProduct = void 0;
 const pool_1 = __importDefault(require("../db/pool"));
 const creatingProduct = async (product) => {
     try {
@@ -32,9 +32,9 @@ const creatingProduct = async (product) => {
     }
 };
 exports.creatingProduct = creatingProduct;
-const gettingAllProducts = async () => {
+const gettingAllProducts = async (query) => {
     try {
-        const products = await pool_1.default.query(`SELECT p."id", p."name", p."price", p."stock", c."name" as "category", p."created_at", p."updated_at" FROM "Products" p INNER JOIN "Categories" c ON p."category_id" = c."id"`);
+        const products = await pool_1.default.query(query);
         return products.rows;
     }
     catch (error) {
@@ -86,3 +86,14 @@ const deletingProduct = async (id) => {
     }
 };
 exports.deletingProduct = deletingProduct;
+const getCategoryId = async (category) => {
+    try {
+        const getCategory = await pool_1.default.query(`SELECT * FROM "Categories" WHERE "name" = $1`, [category]);
+        return getCategory.rows[0] ? getCategory.rows[0].id : null;
+    }
+    catch (error) {
+        console.log(error);
+        throw error;
+    }
+};
+exports.getCategoryId = getCategoryId;
